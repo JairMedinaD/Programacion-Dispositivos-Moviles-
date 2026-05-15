@@ -1,0 +1,6 @@
+sealed class Screen(val route: String) {
+    object Formulario : Screen("formulario")
+    object Dashboard : Screen("dashboard/{userData}") {
+        fun createRoute(userData: String) = "dashboard/$userData"
+    }
+}

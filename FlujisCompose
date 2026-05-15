@@ -1,0 +1,53 @@
+import androidx.compose.runtime.*
+import androidx.navigation.compose.*
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+
+@Composable
+fun AppNavigation() {
+    val navController = rememberNavController()
+
+    NavHost(navController = navController, startDestination = Screen.Formulario.route) {
+        // Pantalla A: Formulario
+        composable(route = Screen.Formulario.route) {
+            FormScreen(onNavigateToDashboard = { data ->
+                navController.navigate(Screen.Dashboard.createRoute(data))
+            })
+        }
+
+        // Pantalla B: Dashboard (Recibe el dato)
+        composable(
+            route = Screen.Dashboard.route,
+            arguments = listOf(navArgument("userData") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val data = backStackEntry.arguments?.getString("userData") ?: ""
+            DashboardScreen(data)
+        }
+    }
+}
+
+@Composable
+fun FormScreen(onNavigateToDashboard: (String) -> Unit) {
+    var textState by remember { mutableStateOf("") }
+
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        TextField(
+            value = textState,
+            onValueChange = { textState = it },
+            label = { Text("Ingresa tu nombre") }
+        )
+        Button(
+            onClick = { if (textState.isNotBlank()) onNavigateToDashboard(textState) },
+            modifier = Modifier.padding(top = 16.dp)
+        ) {
+            Text("Enviar")
+        }
+    }
+}
+
+@Composable
+fun DashboardScreen(receivedData: String) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(text = "Bienvenido, $receivedData", style = MaterialTheme.typography.h4)
+    }
+}
